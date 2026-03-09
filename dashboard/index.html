@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cloud IDS — Intrusion Detection Dashboard</title>
+    <meta name="description" content="Cloud Intrusion Detection System Dashboard — ML-powered threat monitoring">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">
+                <span class="logo-icon">🛡️</span>
+                <div>
+                    <h1>Cloud IDS</h1>
+                    <span class="subtitle">Intrusion Detection</span>
+                </div>
+            </div>
+        </div>
+        <nav>
+            <button class="nav-btn active" data-page="overview" id="nav-overview">
+                <span>📊</span> Overview
+            </button>
+            <button class="nav-btn" data-page="alerts" id="nav-alerts">
+                <span>🚨</span> Alerts
+            </button>
+            <button class="nav-btn" data-page="test" id="nav-test">
+                <span>🧪</span> Test Scanner
+            </button>
+        </nav>
+        <div class="sidebar-footer">
+            <div class="status-dot"></div>
+            <span>System Online</span>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main" id="main">
+
+        <!-- Overview Page -->
+        <section class="page active" id="page-overview">
+            <div class="page-header">
+                <h2>🛡️ Threat Overview</h2>
+                <p>Real-time intrusion detection powered by machine learning</p>
+                <button class="refresh-btn" onclick="refreshData()" id="refresh-btn">
+                    🔄 Refresh
+                </button>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card critical" id="stat-critical">
+                    <div class="stat-top"><span class="stat-label">CRITICAL</span><span>🔴</span></div>
+                    <div class="stat-value" id="count-critical">0</div>
+                    <div class="stat-sub">Immediate action required</div>
+                </div>
+                <div class="stat-card high" id="stat-high">
+                    <div class="stat-top"><span class="stat-label">HIGH</span><span>🟠</span></div>
+                    <div class="stat-value" id="count-high">0</div>
+                    <div class="stat-sub">Investigate soon</div>
+                </div>
+                <div class="stat-card medium" id="stat-medium">
+                    <div class="stat-top"><span class="stat-label">MEDIUM</span><span>🟡</span></div>
+                    <div class="stat-value" id="count-medium">0</div>
+                    <div class="stat-sub">Monitor & review</div>
+                </div>
+                <div class="stat-card total" id="stat-total">
+                    <div class="stat-top"><span class="stat-label">TOTAL OPEN</span><span>📋</span></div>
+                    <div class="stat-value" id="count-open">0</div>
+                    <div class="stat-sub">of <span id="count-total">0</span> total alerts</div>
+                </div>
+            </div>
+
+            <div class="charts-row">
+                <div class="chart-card">
+                    <h3>📊 Severity Distribution</h3>
+                    <div class="chart-wrap">
+                        <canvas id="severity-chart"></canvas>
+                    </div>
+                </div>
+                <div class="chart-card">
+                    <h3>📈 Detection Timeline</h3>
+                    <div class="chart-wrap">
+                        <canvas id="timeline-chart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Alerts Preview -->
+            <div class="table-card">
+                <h3>🔔 Recent Alerts</h3>
+                <table id="recent-alerts-table">
+                    <thead>
+                        <tr>
+                            <th>Severity</th>
+                            <th>Time</th>
+                            <th>Source IP</th>
+                            <th>Protocol</th>
+                            <th>Service</th>
+                            <th>Confidence</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="recent-alerts-body">
+                        <tr><td colspan="7" class="empty">No alerts yet — use Test Scanner to generate some!</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Alerts Page -->
+        <section class="page" id="page-alerts">
+            <div class="page-header">
+                <h2>🚨 All Alerts</h2>
+                <p>Complete list of detected intrusions</p>
+            </div>
+            <div class="filter-bar">
+                <button class="filter-btn active" onclick="filterAlerts('')" id="filter-all">All</button>
+                <button class="filter-btn" onclick="filterAlerts('CRITICAL')" id="filter-critical">🔴 Critical</button>
+                <button class="filter-btn" onclick="filterAlerts('HIGH')" id="filter-high">🟠 High</button>
+                <button class="filter-btn" onclick="filterAlerts('MEDIUM')" id="filter-medium">🟡 Medium</button>
+            </div>
+            <div class="table-card">
+                <table id="all-alerts-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Severity</th>
+                            <th>Time</th>
+                            <th>Source IP</th>
+                            <th>Protocol</th>
+                            <th>Service</th>
+                            <th>Bytes</th>
+                            <th>Confidence</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="all-alerts-body">
+                        <tr><td colspan="10" class="empty">No alerts</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Test Scanner Page -->
+        <section class="page" id="page-test">
+            <div class="page-header">
+                <h2>🧪 Test Scanner</h2>
+                <p>Send simulated network traffic to the IDS for testing</p>
+            </div>
+
+            <div class="test-grid">
+                <div class="test-card">
+                    <h3>🟢 Normal Traffic</h3>
+                    <p>Simulate legitimate network activity (HTTP, DNS, etc.)</p>
+                    <button class="test-btn normal" onclick="sendTestTraffic('normal')" id="btn-test-normal">
+                        Send Normal Traffic
+                    </button>
+                </div>
+                <div class="test-card">
+                    <h3>🟡 Port Scan (Probe)</h3>
+                    <p>Simulate reconnaissance port scanning activity</p>
+                    <button class="test-btn warning" onclick="sendTestTraffic('probe')" id="btn-test-probe">
+                        Send Probe Attack
+                    </button>
+                </div>
+                <div class="test-card">
+                    <h3>🟠 DoS Attack</h3>
+                    <p>Simulate a denial-of-service flooding attack</p>
+                    <button class="test-btn danger" onclick="sendTestTraffic('dos')" id="btn-test-dos">
+                        Send DoS Attack
+                    </button>
+                </div>
+                <div class="test-card">
+                    <h3>🔴 SSH Brute Force (R2L)</h3>
+                    <p>Simulate remote-to-local brute force login attempts</p>
+                    <button class="test-btn critical" onclick="sendTestTraffic('r2l')" id="btn-test-r2l">
+                        Send R2L Attack
+                    </button>
+                </div>
+            </div>
+
+            <div class="test-result" id="test-result" style="display:none;">
+                <h3>📋 Result</h3>
+                <pre id="test-result-json"></pre>
+            </div>
+
+            <div class="api-config">
+                <h3>⚙️ API Configuration</h3>
+                <label>API Gateway URL:</label>
+                <input type="text" id="api-url-input" placeholder="https://xxxxx.execute-api.us-east-1.amazonaws.com/prod" value="">
+                <button onclick="saveApiUrl()" id="btn-save-api">Save</button>
+            </div>
+        </section>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>
